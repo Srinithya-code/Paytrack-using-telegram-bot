@@ -1,0 +1,19 @@
+config.ini
+venv/
+__pycache__/
+
+# Client payment data - never commit real screenshots or ledger data
+inbox/
+done/
+not_payment/
+failed/
+ocr_text/
+transactions.csv
+
+# Runtime state / logs - local only, not code
+*.log
+*_log.txt
+processed.json
+pending_writes.json
+*.lock
+*.corrupt.bak
