@@ -9,6 +9,8 @@ import configparser
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
+import telegram_notify
+
 LOCK_FILE = "telegram_bot.lock"  # prevents two copies of this program running at once
 
 # 1. Fail fast on bad setup (config.ini missing or token empty)
@@ -71,7 +73,43 @@ logger.info("Initializing Telegram bot...")
 INBOX_DIR = "inbox"
 os.makedirs(INBOX_DIR, exist_ok=True)
 
-# 3. ID command handler
+# 3. Welcome and ID command handlers
+WELCOME_MESSAGE = (
+    "👋 Welcome to Payment Tracker.\n\n"
+    "Upload only transaction screenshots from:\n\n"
+    "• PhonePe\n"
+    "• Google Pay\n"
+    "• Paytm\n\n"
+    "Supported:\n"
+    "• Paid\n"
+    "• Received\n"
+    "• Credited\n"
+    "• Money Sent\n"
+    "• Money Received\n\n"
+    "Unsupported:\n"
+    "• Home Screen\n"
+    "• QR Scanner\n"
+    "• Payment History\n"
+    "• Advertisements\n"
+    "• Bank Statements\n\n"
+    "After uploading, your transaction will automatically be extracted and saved."
+)
+
+SENT_WELCOME_CHATS = set()
+
+async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Sends the welcome message once per session when starting the bot."""
+    if not update.message:
+        return
+    chat_id = update.effective_chat.id
+    if chat_id not in ALLOWED_CHATS:
+        logger.warning(f"Discarding /start command from unauthorized chat_id={chat_id}")
+        return
+    if chat_id not in SENT_WELCOME_CHATS:
+        await update.message.reply_text(WELCOME_MESSAGE)
+        SENT_WELCOME_CHATS.add(chat_id)
+        logger.info(f"Sent welcome message to chat_id={chat_id}")
+
 async def id_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Replies with the current chat ID so it can be discovered during setup."""
     if not update.message:
@@ -79,6 +117,7 @@ async def id_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     chat_id = update.effective_chat.id
     logger.info(f"Received /id command from chat_id={chat_id}")
     await update.message.reply_text(f"This chat ID is: {chat_id}")
+
 
 # 4. Message handler for photos and documents
 async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -171,7 +210,13 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         os.replace(part_path, final_path)
 
         logger.info(f"Successfully saved: {filename}")
-        await message.reply_text(f"Saved: {filename}")
+        try:
+            telegram_notify.send_telegram_message(telegram_notify.build_inbox_notification(filename))
+        except Exception as notify_err:
+            # A notification failure must never affect ingestion - the file is already
+            # safely saved in inbox/ regardless (see telegram_notify.send_telegram_message,
+            # which already never raises on its own - this is an extra safety net).
+            logger.error(f"Failed to send inbox notification for '{filename}': {notify_err}")
 
     except Exception as e:
         logger.exception(f"Failed to process message {message.message_id}: {e}")
@@ -237,6 +282,7 @@ def main() -> None:
     # Register handlers
     # CommandHandler for '/id' must run before generic message handlers
     application.add_handler(CommandHandler("id", id_handler))
+    application.add_handler(CommandHandler("start", start_handler))
     
     # MessageHandler for Photo and Document
     # We filter by photo or document to process them, ignoring others silently

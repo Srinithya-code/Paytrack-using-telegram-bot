@@ -8,12 +8,20 @@ done/
 not_payment/
 failed/
 ocr_text/
+_preprocess_tmp/
 transactions.csv
+transactions.xlsx
+transactions_clean.csv
+transactions_clean.xlsx
+transactions_regenerated.csv
+~$*.xlsx
 
 # Runtime state / logs - local only, not code
 *.log
 *_log.txt
 processed.json
+processed_hashes.json
 pending_writes.json
 *.lock
 *.corrupt.bak
+llm_output/

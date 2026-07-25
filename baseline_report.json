@@ -1,0 +1,147 @@
+{
+  "fixtures_measured": 26,
+  "overall_accuracy": 0.9717514124293786,
+  "overall_correct": 344,
+  "overall_total": 354,
+  "field_accuracy": {
+    "Amount": [
+      23,
+      26
+    ],
+    "Currency": [
+      23,
+      26
+    ],
+    "App": [
+      26,
+      26
+    ],
+    "Name": [
+      25,
+      26
+    ],
+    "Sender": [
+      26,
+      26
+    ],
+    "Receiver": [
+      25,
+      26
+    ],
+    "TxnID": [
+      25,
+      26
+    ],
+    "UTR": [
+      26,
+      26
+    ],
+    "Date": [
+      26,
+      26
+    ],
+    "Time": [
+      25,
+      26
+    ],
+    "Status": [
+      26,
+      26
+    ],
+    "is_payment": [
+      26,
+      26
+    ],
+    "party_collision": [
+      26,
+      26
+    ],
+    "Direction": [
+      16,
+      16
+    ]
+  },
+  "app_accuracy": {
+    "Paytm": [
+      67,
+      69
+    ],
+    "PhonePe": [
+      129,
+      137
+    ],
+    "Google Pay": [
+      122,
+      122
+    ],
+    "Navi": [
+      13,
+      13
+    ],
+    "Unknown": [
+      13,
+      13
+    ]
+  },
+  "unknown_count": 53,
+  "total_field_checks": 354,
+  "fabricated_values": [
+    {
+      "fixture": "phonepe_hindi_garbled_low_quality.txt",
+      "field": "Amount",
+      "expected": null,
+      "got": 100.0
+    },
+    {
+      "fixture": "phonepe_hindi_garbled_low_quality.txt",
+      "field": "Currency",
+      "expected": "Unknown",
+      "got": "Rs."
+    },
+    {
+      "fixture": "phonepe_hindi_garbled_low_quality.txt",
+      "field": "Time",
+      "expected": "Unknown",
+      "got": "09:31"
+    }
+  ],
+  "fabricated_value_count": 3,
+  "misses": [
+    {
+      "fixture": "paytm_bank_transfer_22000.txt",
+      "field": "Amount",
+      "expected": 22000.0
+    },
+    {
+      "fixture": "paytm_bank_transfer_22000.txt",
+      "field": "Currency",
+      "expected": "₹"
+    },
+    {
+      "fixture": "phonepe_battery_39_vs_amount_100.txt",
+      "field": "Amount",
+      "expected": 100.0
+    },
+    {
+      "fixture": "phonepe_battery_39_vs_amount_100.txt",
+      "field": "Currency",
+      "expected": "₹"
+    },
+    {
+      "fixture": "phonepe_hindi_garbled_low_quality.txt",
+      "field": "TxnID",
+      "expected": "T2201250919475458813702"
+    },
+    {
+      "fixture": "phonepe_outgoing_5000_promo_card.txt",
+      "field": "Name",
+      "expected": "durga bai"
+    },
+    {
+      "fixture": "phonepe_outgoing_5000_promo_card.txt",
+      "field": "Receiver",
+      "expected": "durga bai"
+    }
+  ],
+  "rejected_screenshots": []
+}
